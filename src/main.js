@@ -12,7 +12,9 @@ import {
   extractVerseMeta,
   updateVerseMeta,
   pushTrailStep,
-  getActiveGuidedStep
+  getActiveGuidedStep,
+  resolveEnRefVerseId,
+  searchEnRefIds
 } from "./studyHelpers.js";
 
 // Initialize Vercel Analytics
@@ -3496,7 +3498,6 @@ function executeSearch(query) {
 
   const results = [];
   const activeCorpus = verses;
-  const secondaryCorpus = (versesEn && versesEn.length > 0 && verses !== versesEn) ? versesEn : [];
 
   const matchesNorm = (str) => {
     if (!str) return false;
@@ -3521,20 +3522,12 @@ function executeSearch(query) {
     if (results.length >= 15) break;
   }
 
-  // Fallback to secondary English corpus if active is PT and no ref found
-  if (results.length === 0 && secondaryCorpus.length > 0) {
-    for (let i = 0; i < secondaryCorpus.length; i++) {
-      const v = secondaryCorpus[i];
-      const normRef = v.ref.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      const shortRef = `${v.shortBook.toLowerCase()} ${v.ch}:${v.v}`;
-      const normShort = shortRef.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      if (normRef === normQ || normShort === normQ) {
-        results.unshift({ verse: activeCorpus[v.id - 1] || v, score: 95 });
-      } else if (normRef.startsWith(normQ) || normShort.startsWith(normQ)) {
-        results.push({ verse: activeCorpus[v.id - 1] || v, score: 75 });
-      }
-      if (results.length >= 10) break;
-    }
+  // Fallback to English book/reference lookup even when versesEn hasn't loaded
+  if (results.length === 0) {
+    searchEnRefIds(normQ, books, 10).forEach(({ id, score }) => {
+      const v = activeCorpus[id - 1];
+      if (v) results.push({ verse: v, score });
+    });
   }
 
   // 2. Keyword/text search in verse body (for queries >= 3 chars)
@@ -3779,10 +3772,20 @@ verseTextBox.addEventListener("keydown", (e) => {
 
 // Language toggle button
 langToggleBtn.addEventListener("click", async () => {
+  if (langToggleBtn.disabled) return;
   const newLang = getLang() === "en" ? "pt" : "en";
-  await ensureVerseCorpus(newLang);
-  setLang(newLang);
-  updateUILanguage();
+  langToggleBtn.disabled = true;
+  try {
+    await ensureVerseCorpus(newLang);
+    setLang(newLang);
+    updateUILanguage();
+  } catch (err) {
+    console.warn("Unable to load alternate language corpus:", err);
+    langText.textContent = newLang === "pt" ? "Sem conexão" : "Offline";
+    setTimeout(() => { langText.textContent = t("langToggle"); }, 2200);
+  } finally {
+    langToggleBtn.disabled = false;
+  }
 });
 
 function updateUILanguage() {
@@ -4025,23 +4028,13 @@ let dataPrefixCache = "./";
 async function ensureVerseCorpus(lang) {
   if (lang === "pt" && versesPt.length === 0) {
     const res = await fetch(`${dataPrefixCache}data/verses_pt.json`);
-    if (res.ok) versesPt = await res.json();
+    if (!res.ok) throw new Error(`Failed to load verses_pt.json: HTTP ${res.status}`);
+    versesPt = await res.json();
   } else if (lang === "en" && versesEn.length === 0) {
     const res = await fetch(`${dataPrefixCache}data/verses_en.json`);
-    if (res.ok) versesEn = await res.json();
+    if (!res.ok) throw new Error(`Failed to load verses_en.json: HTTP ${res.status}`);
+    versesEn = await res.json();
   }
-}
-
-function resolveRefVerseId(enRef) {
-  if (!enRef) return null;
-  const idx = enRef.lastIndexOf(" ");
-  if (idx === -1) return null;
-  const bookName = enRef.slice(0, idx);
-  const [ch, vs] = enRef.slice(idx + 1).split(":").map(Number);
-  const book = books.find(b => b.name === bookName);
-  if (!book) return null;
-  const found = verses.find(v => v.bookId === book.id && v.ch === ch && v.v === vs);
-  return found ? found.id : null;
 }
 
 // Initial Data Load
@@ -4101,10 +4094,10 @@ async function init() {
 
     // Dynamically resolve verseId & targetId for all featured connections!
     FEATURED_CONNECTIONS.forEach(item => {
-      const srcId = resolveRefVerseId(item.srcRef);
+      const srcId = resolveEnRefVerseId(item.srcRef, books);
       if (srcId) item.verseId = srcId;
       if (item.tgtRef) {
-        const tgtId = resolveRefVerseId(item.tgtRef);
+        const tgtId = resolveEnRefVerseId(item.tgtRef, books);
         if (tgtId) item.targetId = tgtId;
       }
     });

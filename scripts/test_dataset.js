@@ -9,7 +9,9 @@ import {
   extractVerseMeta,
   updateVerseMeta,
   pushTrailStep,
-  getActiveGuidedStep
+  getActiveGuidedStep,
+  resolveEnRefVerseId,
+  searchEnRefIds
 } from "../src/studyHelpers.js";
 
 const DATA_DIR = path.resolve("public/data");
@@ -184,6 +186,15 @@ assert.strictEqual(getActiveGuidedStep(sampleTrail, [{ verseId: sampleTrail.step
 const leftTrail = pushTrailStep({ studyTrail: startedSteps, trailIndex: 0, activeGuidedTrail: sampleTrail }, sampleTrail.steps[3].verseId);
 assert.strictEqual(leftTrail.activeGuidedTrail, null, "Jumping via search/link must clear activeGuidedTrail");
 assert.strictEqual(getActiveGuidedStep(leftTrail.activeGuidedTrail, leftTrail.studyTrail, leftTrail.trailIndex), null, "Jumping onto another step's verse must not show a dead Next Step banner");
-console.log("✓ studyHelpers.js: Notebook storage & guided trail transitions validated");
+
+// 9. Check English reference parser (works without verses_en.json loaded)
+for (const sampleRef of ["Helaman 14:2", "1 Nephi 8:19", "Words of Mormon 1:5", "Mosiah 27:24", "3 Nephi 11:8", "Moroni 10:3"]) {
+  const expected = verses.find(v => v.ref === sampleRef)?.id;
+  assert.strictEqual(resolveEnRefVerseId(sampleRef, books), expected, `resolveEnRefVerseId failed for ${sampleRef}`);
+}
+assert.strictEqual(resolveEnRefVerseId("1 Nephi 99:99", books), null, "Out-of-range verse must return null");
+assert.strictEqual(searchEnRefIds("1 Nephi 3:7", books)[0]?.id, 51, "searchEnRefIds must resolve exact EN ref");
+assert.ok(searchEnRefIds("Mosiah 3", books).length === 10, "searchEnRefIds must resolve chapter prefixes");
+console.log("✓ studyHelpers.js: Notebook, trail, and EN ref parser transitions validated");
 
 console.log("\n✅ All data integrity checks PASSED successfully!");
