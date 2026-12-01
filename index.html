@@ -61,7 +61,7 @@
         <span class="search-icon">
           <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         </span>
-        <input type="text" id="searchInput" class="search-input" placeholder="Search verse (e.g. Alma 32:21, 1 Ne 3:7) or keyword..." aria-label="Search Scripture Verse" autocomplete="off" />
+        <input type="text" id="searchInput" class="search-input" placeholder="Search verse (Alma 32:21) or keyword" aria-label="Search Scripture Verse" autocomplete="off" />
         <button id="searchClearBtn" class="search-clear-btn" style="display: none;" title="Clear Search" aria-label="Clear Search">✕</button>
         <div id="searchResultsDropdown" class="search-results-dropdown" style="display: none;" role="listbox" aria-label="Search Results"></div>
       </div>
@@ -98,11 +98,11 @@
         <div class="btn-group" role="group" aria-label="Arc Color Mode">
           <button class="filter-btn active" id="btnColorBooks" data-color-mode="book" title="Color arcs by Book of Mormon books">
             <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-            <span id="labelColorBooks">Livros</span>
+            <span id="labelColorBooks">Books</span>
           </button>
           <button class="filter-btn" id="btnColorThemes" data-color-mode="theme" title="Color arcs by doctrinal theme">
             <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
-            <span id="labelColorThemes">Temas</span>
+            <span id="labelColorThemes">Themes</span>
           </button>
         </div>
 
@@ -141,7 +141,7 @@
     <div class="canvas-wrapper">
       <!-- Dual View Top Rail Title -->
       <div id="dualTopLabelRow" class="dual-label-row">
-        <span class="dual-rail-title" id="bibleTopTitle">📖 The Holy Bible (Old & New Testament)</span>
+        <span class="dual-rail-title" id="bibleTopTitle">The Holy Bible (Old & New Testament)</span>
       </div>
 
       <canvas id="arcCanvas"></canvas>
@@ -149,7 +149,7 @@
 
       <!-- Dual View Bottom Rail Title -->
       <div id="dualBottomLabelRow" class="dual-label-row">
-        <span class="dual-rail-title" id="bomBottomTitle">📜 The Book of Mormon (15 Books)</span>
+        <span class="dual-rail-title" id="bomBottomTitle">The Book of Mormon (15 Books)</span>
         <button id="zoomResetBtn" class="zoom-reset-btn" style="display: none;" title="Reset view to all 15 books">
           <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
           <span id="zoomResetText">Reset to All 15 Books</span>
@@ -274,7 +274,7 @@
       <div class="literary-structure-box" id="literaryStructureBox" style="display: none;">
         <div class="structure-header">
           <div class="structure-badge-row">
-            <span class="structure-type-badge" id="structureTypeBadge">📜 Quiasmo Hebraico</span>
+            <span class="structure-type-badge" id="structureTypeBadge">Hebrew Chiasmus</span>
             <span class="structure-scope-badge" id="structureScopeBadge">Alma 36:1–30</span>
           </div>
           <h3 class="structure-title" id="structureTitle"></h3>
@@ -329,7 +329,7 @@
     <section class="featured-container" aria-label="Featured Connections & Tour">
       <div class="featured-header">
         <span class="featured-label" id="featuredLabel">
-          <svg class="ui-icon ui-icon-gold" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+          <svg class="ui-icon ui-icon-gold" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19C3 10.163 10.163 3 19 3"></path><circle cx="3" cy="19" r="1"></circle><circle cx="19" cy="3" r="1"></circle></svg>
           Featured Connections:
         </span>
         
@@ -356,7 +356,7 @@
       </div>
       <div class="guided-trails-section" id="guidedTrailsSection">
         <div class="guided-trails-header">
-          <span class="guided-trails-label" id="guidedTrailsTitle">🧭 Guided Doctrinal Study Trails:</span>
+          <span class="guided-trails-label" id="guidedTrailsTitle">Guided Doctrinal Study Trails:</span>
         </div>
         <div class="featured-pills-row" id="guidedTrailsRow" role="region" aria-label="Guided Doctrinal Study Trails"></div>
       </div>
@@ -368,7 +368,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-title-group">
-          <h2 id="tutorialModalTitle">🧭 How to Use & Explore</h2>
+          <h2 id="tutorialModalTitle">How to Use & Explore</h2>
           <p id="tutorialModalSubtitle">Master the cross-references, sacred diagrams, chiastic structures & card exports.</p>
         </div>
         <button id="tutorialCloseBtn" class="modal-close-btn" aria-label="Close tutorial">
@@ -379,19 +379,19 @@
       <!-- Tutorial Navigation Tabs -->
       <div class="tutorial-tabs" role="tablist">
         <button class="tutorial-tab active" data-tab="diagrams" role="tab" id="tabDiagrams">
-          <span class="tab-icon">🌉</span>
+          <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"></path><path d="M20 19V5"></path><path d="M4 10h16"></path><path d="M4 19c4-6 12-6 16 0"></path></svg>
           <span class="tab-label" id="tabDiagramsLabel">Diagram Styles</span>
         </button>
         <button class="tutorial-tab" data-tab="navigation" role="tab" id="tabNavigation">
-          <span class="tab-icon">🔍</span>
+          <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           <span class="tab-label" id="tabNavigationLabel">Search & Filters</span>
         </button>
         <button class="tutorial-tab" data-tab="chiasmus" role="tab" id="tabChiasmus">
-          <span class="tab-icon">📜</span>
+          <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17V5a2 2 0 0 0-2-2H4"></path><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1z"></path><path d="M4 5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h13"></path></svg>
           <span class="tab-label" id="tabChiasmusLabel">Chiasmus & Hebrew</span>
         </button>
         <button class="tutorial-tab" data-tab="cards" role="tab" id="tabCards">
-          <span class="tab-icon">📸</span>
+          <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
           <span class="tab-label" id="tabCardsLabel">Study Cards & Church</span>
         </button>
       </div>
@@ -411,15 +411,15 @@
               <h3 id="tutoDiagramsTitle">Three Living Perspectives</h3>
               <ul class="tutorial-points">
                 <li>
-                  <strong id="tutoBridgeLabel">🌉 Bridge (Bible ↔ BOM):</strong>
+                  <strong id="tutoBridgeLabel">Bridge (Bible ↔ BOM):</strong>
                   <span id="tutoBridgeDesc">Witness how ancient Old Testament prophecies (Isaiah, Genesis) and New Testament events (Matthew, Luke) beam directly into Book of Mormon fulfillment.</span>
                 </li>
                 <li>
-                  <strong id="tutoRadialLabel">🔮 Sacred Ring:</strong>
+                  <strong id="tutoRadialLabel">Sacred Ring:</strong>
                   <span id="tutoRadialDesc">A circular harmonious chord graph displaying internal symmetry and prophetic threads interconnecting all 15 books.</span>
                 </li>
                 <li>
-                  <strong id="tutoThreadsLabel">🧵 Living Threads:</strong>
+                  <strong id="tutoThreadsLabel">Living Threads:</strong>
                   <span id="tutoThreadsDesc">Chapter reading mode with an interactive canon spine on the right. Hover the spine or click any verse to follow cross-references live.</span>
                 </li>
               </ul>
@@ -440,19 +440,19 @@
               <h3 id="tutoNavTitle">Instant Scripture Search & Filters</h3>
               <ul class="tutorial-points">
                 <li>
-                  <strong id="tutoSearchLabel">🔍 Search Input:</strong>
+                  <strong id="tutoSearchLabel">Search Input:</strong>
                   <span id="tutoSearchDesc">Type any reference (e.g., <em>Alma 32:21</em>, <em>1 Nephi 3:7</em>) or thematic keyword to jump immediately.</span>
                 </li>
                 <li>
-                  <strong id="tutoScopeLabel">⚡ Scope Filters:</strong>
+                  <strong id="tutoScopeLabel">Scope Filters:</strong>
                   <span id="tutoScopeDesc">Switch between <em>All</em>, <em>Internal</em> (BOM only), and <em>Biblical</em> (OT/NT parallels) to isolate connections.</span>
                 </li>
                 <li>
-                  <strong id="tutoZoomLabel">📖 Zoom into Specific Books:</strong>
+                  <strong id="tutoZoomLabel">Zoom into Specific Books:</strong>
                   <span id="tutoZoomDesc">Select any of the 15 books in the dropdown to zoom into chapters and inspect localized cluster connections.</span>
                 </li>
                 <li>
-                  <strong id="tutoPillsLabel">✨ Featured Pills:</strong>
+                  <strong id="tutoPillsLabel">Featured Connections:</strong>
                   <span id="tutoPillsDesc">Click the golden pills at the top to tour iconic scriptural connections (Samuel's Sign, Abinadi & Isaiah 53, Alma on Faith).</span>
                 </li>
               </ul>
@@ -473,19 +473,19 @@
               <h3 id="tutoChiasmusTitle">Ancient Semitic Craftsmanship</h3>
               <ul class="tutorial-points">
                 <li>
-                  <strong id="tutoChiasmusLabel">📜 Hebrew Chiasmus:</strong>
+                  <strong id="tutoChiasmusLabel">Hebrew Chiasmus:</strong>
                   <span id="tutoChiasmusDesc">Explore ancient inverted poetry. The entire 30 verses of Alma 36 revolve symmetrically around the divine apex in verse 18: crying unto Jesus Christ for mercy.</span>
                 </li>
                 <li>
-                  <strong id="tutoTreeLabel">⭐ Interactive Apex & Levels:</strong>
+                  <strong id="tutoTreeLabel">Interactive Apex & Levels:</strong>
                   <span id="tutoTreeDesc">Click any level in the chiastic tree (A ↔ A', B ↔ B') to jump back and forth and compare paired parallel clauses.</span>
                 </li>
                 <li>
-                  <strong id="tutoFormulasLabel">✍️ Prophetic Formulas:</strong>
+                  <strong id="tutoFormulasLabel">Prophetic Formulas:</strong>
                   <span id="tutoFormulasDesc">Discover Mormon's editorial signature ("And thus we see") and the Deuteronomy-rooted Covenant of the Promised Land ("Prosper in the land").</span>
                 </li>
                 <li>
-                  <strong id="tutoHebraismsLabel">🏛️ Hebraisms:</strong>
+                  <strong id="tutoHebraismsLabel">Hebraisms:</strong>
                   <span id="tutoHebraismsDesc">Analyze authentic Semitic grammar: noun construct states ("plates of brass", "rod of iron"), solemn oaths ("As the Lord liveth"), and autobiographical colophons.</span>
                 </li>
               </ul>
@@ -506,15 +506,15 @@
               <h3 id="tutoCardsTitle">Study Tools & Social Sharing</h3>
               <ul class="tutorial-points">
                 <li>
-                  <strong id="tutoCardsLabel">📸 1-Click PNG Card:</strong>
+                  <strong id="tutoCardsLabel">1-Click PNG Card:</strong>
                   <span id="tutoCardsDesc">Click "Save Card (PNG)" to instantly generate a high-definition, beautifully styled study card with verse text and parallels for Instagram, WhatsApp, or gospel presentations.</span>
                 </li>
                 <li>
-                  <strong id="tutoChurchLabel">↗️ Official Church Integration:</strong>
+                  <strong id="tutoChurchLabel">Official Church Integration:</strong>
                   <span id="tutoChurchDesc">Click the link at the bottom of the study panel to read the full chapter on ChurchofJesusChrist.org in Portuguese or English.</span>
                 </li>
                 <li>
-                  <strong id="tutoShareLabel">🔗 Direct Deep Linking:</strong>
+                  <strong id="tutoShareLabel">Direct Deep Linking:</strong>
                   <span id="tutoShareDesc">Share any verse directly using URL parameters (e.g. <code>/?v=3579</code> for Alma 36:18 or <code>/?view=threads</code>).</span>
                 </li>
               </ul>
@@ -547,7 +547,7 @@
     <div class="modal-card modal-card-comparison">
       <div class="modal-header">
         <div class="modal-title-group">
-          <h2 id="comparisonModalTitle">⚖️ Scripture Parallel Comparison</h2>
+          <h2 id="comparisonModalTitle">Scripture Parallel Comparison</h2>
           <p id="comparisonModalSubtitle">Side-by-side doctrinal & textual alignment</p>
         </div>
         <button id="comparisonCloseBtn" class="modal-close-btn" aria-label="Close comparison">
@@ -600,7 +600,7 @@
     <div class="modal-card modal-card-bookmarks">
       <div class="modal-header">
         <div class="modal-title-group">
-          <h2 id="bookmarksModalTitle">⭐ Saved Scripture Bookmarks</h2>
+          <h2 id="bookmarksModalTitle">Study Notebook & Bookmarks</h2>
           <p id="bookmarksModalSubtitle">Your bookmarked verses saved for study, talks, and lessons</p>
         </div>
         <button id="bookmarksCloseBtn" class="modal-close-btn" aria-label="Close bookmarks">

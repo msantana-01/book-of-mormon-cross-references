@@ -586,7 +586,7 @@ function renderThemeLegendChips() {
 
     const label = t(th.labelKey);
     chip.innerHTML = `
-      <span class="theme-chip-dot" style="background-color: ${th.color}; box-shadow: 0 0 6px ${th.color};"></span>
+      <span class="theme-chip-dot" style="background-color: ${th.color};"></span>
       <span>${label}</span>
       <span class="theme-chip-count">(${themeCounts[key]})</span>
     `;
@@ -929,17 +929,17 @@ function renderBookmarksList() {
           <div class="bookmark-ref-group">
             <span class="search-result-ref-dot" style="background-color: ${bookColor}"></span>
             <span class="bookmark-ref-title">${escapeHtml(v.ref)}</span>
-            ${totalConns > 0 ? `<span class="badge badge-gold" style="font-size:0.72rem; padding: 0.1rem 0.4rem;">🔗 ${totalConns}</span>` : ""}
+            ${totalConns > 0 ? `<span class="badge badge-gold" style="font-size:0.72rem; padding: 0.1rem 0.4rem;">${icons.link} ${totalConns}</span>` : ""}
           </div>
           <div class="bookmark-actions">
-            <select class="bookmark-folder-select" data-meta-id="${id}" aria-label="Folder">${folderOptionsHtml}</select>
+            <select class="bookmark-folder-select" data-meta-id="${id}" aria-label="${escapeHtml(t('notebookFolderLabel', { ref: v.ref }))}">${folderOptionsHtml}</select>
             <button type="button" class="bookmark-delete-btn" data-delete-id="${id}" title="${t('bookmarkRemove')}" aria-label="${t('bookmarkRemove')}">
               <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
             </button>
           </div>
         </div>
         <div class="bookmark-snippet">"${escapeHtml(snippet)}"</div>
-        <textarea class="bookmark-note-input" data-note-id="${id}" rows="2" placeholder="${escapeHtml(t('notebookNotePlaceholder'))}">${escapeHtml(meta.note)}</textarea>
+        <textarea class="bookmark-note-input" data-note-id="${id}" rows="2" aria-label="${escapeHtml(t('notebookNoteLabel', { ref: v.ref }))}" placeholder="${escapeHtml(t('notebookNotePlaceholder'))}">${escapeHtml(meta.note)}</textarea>
       </div>
     `;
   }).join("");
@@ -1191,8 +1191,11 @@ function drawDualView() {
   ctx.lineTo(PADDING_X + usableWidth, topY);
   ctx.stroke();
 
-  // Draw Bible book nodes on top rail
+  // Draw Bible book nodes on top rail (prioritize weighted books so axis labels never collide)
   const isMobileCanvas = usableWidth < 550;
+  const placedBibleBoxes = [];
+  const bibleLabelQueue = [];
+
   BIBLE_BOOKS.forEach(b => {
     const bx = PADDING_X + b.pos * usableWidth;
     ctx.fillStyle = b.color;
@@ -1202,16 +1205,29 @@ function drawDualView() {
 
     const isMilestone = b.weight || ["Gen", "Ps", "John", "Rev"].includes(b.short);
     if (!isMobileCanvas || isMilestone) {
+      bibleLabelQueue.push({ b, bx });
+    }
+  });
+
+  bibleLabelQueue
+    .sort((a, b) => (b.b.weight || 0) - (a.b.weight || 0))
+    .forEach(({ b, bx }) => {
       let label = getBookShortDisplayName(b.name, b.short);
       if (!isMobileCanvas && b.refCount) {
         label = `${label} (${b.refCount} refs)`;
       }
-      ctx.fillStyle = b.color;
       ctx.font = b.weight ? "bold 10px Inter, sans-serif" : "9px Inter, sans-serif";
+      const w = ctx.measureText(label).width;
+      const x1 = bx - w / 2;
+      const x2 = bx + w / 2;
+      if (placedBibleBoxes.some(([px1, px2]) => x2 + 6 > px1 && x1 - 6 < px2)) {
+        return;
+      }
+      placedBibleBoxes.push([x1, x2]);
+      ctx.fillStyle = b.color;
       ctx.textAlign = "center";
       ctx.fillText(label, bx, topY - 12);
-    }
-  });
+    });
 
   // B. Bottom Rail (Book of Mormon)
   const activeBook = getActiveBook();
@@ -1513,6 +1529,7 @@ function drawRadialView() {
   } else {
     // Whole Book of Mormon: Draw 15 Book Segments
     const isNarrowRadial = rect.width < 480;
+    const radialLabels = [];
     books.forEach(b => {
       const a1 = verseAngle(b.startVerseId);
       const a2 = verseAngle(b.endVerseId);
@@ -1525,18 +1542,30 @@ function drawRadialView() {
 
       const isHovered = hoveredBookId && hoveredBookId.id === b.id;
       if (isNarrowRadial && b.versesCount < 100 && !isHovered) return;
-
-      const midAngle = (a1 + a2) / 2;
-      const labelR = outerR + (isNarrowRadial ? 16 : 18);
-      const lx = cx + labelR * Math.cos(midAngle);
-      const ly = cy + labelR * Math.sin(midAngle);
-
-      ctx.fillStyle = b.color;
-      ctx.font = isNarrowRadial ? "bold 8.5px Inter, sans-serif" : "bold 9.5px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(getBookShortDisplayName(b.name, b.shortName), lx, ly);
+      radialLabels.push({ b, midAngle: (a1 + a2) / 2, isHovered });
     });
+
+    const placedRadialBoxes = [];
+    radialLabels
+      .sort((a, b) => (b.isHovered - a.isHovered) || (b.b.versesCount - a.b.versesCount))
+      .forEach(({ b, midAngle, isHovered }) => {
+        const labelR = outerR + (isNarrowRadial ? 16 : 18);
+        const lx = cx + labelR * Math.cos(midAngle);
+        const ly = cy + labelR * Math.sin(midAngle);
+        const label = getBookShortDisplayName(b.name, b.shortName);
+        ctx.font = isNarrowRadial ? "bold 8.5px Inter, sans-serif" : "bold 9.5px Inter, sans-serif";
+        const w = ctx.measureText(label).width;
+        const h = 11;
+        const box = [lx - w / 2 - 2, lx + w / 2 + 2, ly - h / 2 - 2, ly + h / 2 + 2];
+        if (!isHovered && placedRadialBoxes.some(p => box[1] > p[0] && box[0] < p[1] && box[3] > p[2] && box[2] < p[3])) {
+          return;
+        }
+        placedRadialBoxes.push(box);
+        ctx.fillStyle = b.color;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, lx, ly);
+      });
 
     // Hotspots on the Ring for all books
     connectedVerseIdsList.forEach(vid => {
@@ -2143,7 +2172,7 @@ function renderAxis() {
   const activeBook = getActiveBook();
 
   if (activeBook) {
-    bomBottomTitle.innerHTML = `📜 <strong>${activeBook.name}</strong> (${activeBook.chaptersCount} ch, ${activeBook.versesCount} v)`;
+    bomBottomTitle.innerHTML = `<strong>${activeBook.name}</strong> (${activeBook.chaptersCount} ch, ${activeBook.versesCount} v)`;
     zoomResetBtn.style.display = "inline-flex";
     zoomResetText.textContent = t("zoomReset");
 
@@ -2174,7 +2203,7 @@ function renderAxis() {
       bookLabelsRow.appendChild(pill);
     });
   } else {
-    bomBottomTitle.textContent = `📜 ${t("bomBottomTitle")}`;
+    bomBottomTitle.textContent = t("bomBottomTitle");
     zoomResetBtn.style.display = "none";
 
     books.forEach(b => {
@@ -2253,7 +2282,7 @@ function renderFeaturedPills() {
     const tag = lang === "pt" ? item.tagPt : item.tagEn;
 
     pill.innerHTML = `
-      ${icons.sparkles}
+      ${icons.arc}
       <span>${title}</span>
       <span class="featured-pill-tag">${tag}</span>
     `;
@@ -3423,7 +3452,7 @@ function renderSearchResults(results, query) {
     }
     const snippetHtml = highlightMatch(escapeHtml(snippet), query);
     const connBadge = totalConns > 0
-      ? `<span class="search-result-conn-badge">🔗 ${totalConns}</span>`
+      ? `<span class="search-result-conn-badge">${icons.link} ${totalConns}</span>`
       : "";
 
     return `
@@ -3749,8 +3778,9 @@ verseTextBox.addEventListener("keydown", (e) => {
 });
 
 // Language toggle button
-langToggleBtn.addEventListener("click", () => {
+langToggleBtn.addEventListener("click", async () => {
   const newLang = getLang() === "en" ? "pt" : "en";
+  await ensureVerseCorpus(newLang);
   setLang(newLang);
   updateUILanguage();
 });
@@ -3808,7 +3838,7 @@ function updateUILanguage() {
 
   populateBookSelect();
   document.getElementById("connectionsSectionTitle").textContent = t("connectionsHeader");
-  document.getElementById("featuredLabel").innerHTML = `${icons.sparkles} ${t("featuredTitle")}`;
+  document.getElementById("featuredLabel").innerHTML = `${icons.arc} ${t("featuredTitle")}`;
   document.getElementById("viewModeLabel").textContent = t("viewModeLabel");
   document.getElementById("labelViewDual").textContent = t("viewDual");
   document.getElementById("labelViewRadial").textContent = t("viewRadial");
@@ -3833,7 +3863,7 @@ function updateUILanguage() {
   if (copyLinkBtn) {
     copyLinkBtn.title = t("copyLinkTooltip");
   }
-  document.getElementById("bibleTopTitle").textContent = `📖 ${t("bibleTopTitle")}`;
+  document.getElementById("bibleTopTitle").textContent = t("bibleTopTitle");
   zoomResetText.textContent = t("zoomReset");
   prevConnBtn.querySelector(".tour-btn-text").textContent = t("prevBtn");
   nextConnBtn.querySelector(".tour-btn-text").textContent = t("nextBtn");
@@ -3925,7 +3955,7 @@ function updateUILanguage() {
   if (elTutorialDoneText) elTutorialDoneText.textContent = t("tutorialDone");
 
   // Comparison Modal translations
-  if (comparisonModalTitle) comparisonModalTitle.textContent = `⚖️ ${t("comparisonModalTitle")}`;
+  if (comparisonModalTitle) comparisonModalTitle.textContent = t("comparisonModalTitle");
   if (comparisonModalSubtitle) comparisonModalSubtitle.textContent = t("comparisonModalSubtitle");
   if (comparisonBomTag) comparisonBomTag.textContent = t("comparisonBomHeader");
   if (comparisonBibleTag) comparisonBibleTag.textContent = t("comparisonBibleHeader");
@@ -3990,17 +4020,43 @@ function showDataLoadError(err) {
   `;
 }
 
+let dataPrefixCache = "./";
+
+async function ensureVerseCorpus(lang) {
+  if (lang === "pt" && versesPt.length === 0) {
+    const res = await fetch(`${dataPrefixCache}data/verses_pt.json`);
+    if (res.ok) versesPt = await res.json();
+  } else if (lang === "en" && versesEn.length === 0) {
+    const res = await fetch(`${dataPrefixCache}data/verses_en.json`);
+    if (res.ok) versesEn = await res.json();
+  }
+}
+
+function resolveRefVerseId(enRef) {
+  if (!enRef) return null;
+  const idx = enRef.lastIndexOf(" ");
+  if (idx === -1) return null;
+  const bookName = enRef.slice(0, idx);
+  const [ch, vs] = enRef.slice(idx + 1).split(":").map(Number);
+  const book = books.find(b => b.name === bookName);
+  if (!book) return null;
+  const found = verses.find(v => v.bookId === book.id && v.ch === ch && v.v === vs);
+  return found ? found.id : null;
+}
+
 // Initial Data Load
 async function init() {
   try {
     const dataBase = (import.meta.env && import.meta.env.BASE_URL) ? import.meta.env.BASE_URL : "./";
     const dataPrefix = dataBase.endsWith("/") ? dataBase : (dataBase + "/");
+    dataPrefixCache = dataPrefix;
+    const initialLang = getLang();
+    const verseFile = initialLang === "pt" ? "verses_pt.json" : "verses_en.json";
     const responses = await Promise.all([
       fetch(`${dataPrefix}data/books.json`),
       fetch(`${dataPrefix}data/cross_references.json`),
       fetch(`${dataPrefix}data/external_references.json`),
-      fetch(`${dataPrefix}data/verses_en.json`),
-      fetch(`${dataPrefix}data/verses_pt.json`),
+      fetch(`${dataPrefix}data/${verseFile}`),
       fetch(`${dataPrefix}data/literary_structures.json`),
       fetch(`${dataPrefix}data/external_verses.json`),
       fetch(`${dataPrefix}data/study_resources.json`),
@@ -4013,13 +4069,17 @@ async function init() {
       }
     }
 
-    const [booksRes, internalRes, externalRes, versesEnRes, versesPtRes, structuresRes, extVersesRes, studyRes, trailsRes] = responses;
+    const [booksRes, internalRes, externalRes, activeVersesRes, structuresRes, extVersesRes, studyRes, trailsRes] = responses;
     books = await booksRes.json();
     internalLinks = await internalRes.json();
     externalLinks = await externalRes.json();
-    versesEn = await versesEnRes.json();
-    versesPt = await versesPtRes.json();
-    verses = getLang() === "pt" ? versesPt : versesEn;
+    const loadedVerses = await activeVersesRes.json();
+    if (initialLang === "pt") {
+      versesPt = loadedVerses;
+    } else {
+      versesEn = loadedVerses;
+    }
+    verses = loadedVerses;
     literaryStructures = await structuresRes.json();
     externalVerses = await extVersesRes.json();
     studyResources = await studyRes.json();
@@ -4041,11 +4101,11 @@ async function init() {
 
     // Dynamically resolve verseId & targetId for all featured connections!
     FEATURED_CONNECTIONS.forEach(item => {
-      const vSrc = versesEn.find(v => v.ref === item.srcRef);
-      if (vSrc) item.verseId = vSrc.id;
+      const srcId = resolveRefVerseId(item.srcRef);
+      if (srcId) item.verseId = srcId;
       if (item.tgtRef) {
-        const vTgt = versesEn.find(v => v.ref === item.tgtRef);
-        if (vTgt) item.targetId = vTgt.id;
+        const tgtId = resolveRefVerseId(item.tgtRef);
+        if (tgtId) item.targetId = tgtId;
       }
     });
 
@@ -4133,11 +4193,7 @@ async function init() {
     selectedVerseId = initialVerseId;
     pushToStudyTrail(initialVerseId);
 
-    if (getLang() === "pt") {
-      updateUILanguage();
-    } else {
-      selectVerse(initialVerseId, false, { fromTrail: true });
-    }
+    updateUILanguage();
 
     const studyTrailBackBtn = document.getElementById("studyTrailBackBtn");
     const studyTrailClearBtn = document.getElementById("studyTrailClearBtn");
